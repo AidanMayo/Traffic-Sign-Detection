@@ -8,6 +8,7 @@ CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 Makefile
+dataset/
 
 # ----- Gradle -----
 .gradle/
@@ -87,3 +88,6 @@ ehthumbs.db
 # ----- Signing Keys (NEVER COMMIT THESE) -----
 *.keystore
 *.jks
+
+# ----- Python -----
+venv/
