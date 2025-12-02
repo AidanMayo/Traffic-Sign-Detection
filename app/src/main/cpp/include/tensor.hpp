@@ -5,6 +5,7 @@
 #include <cassert>
 #include <numeric>
 #include <functional>
+#include <opencv2/opencv.hpp>
 
 enum class Device { CPU, GPU };
 
@@ -13,6 +14,10 @@ public:
     Tensor();
     Tensor(const std::vector<int>& shape_, Device dev = Device::CPU);
     ~Tensor();
+
+    // OpenCV Integration
+    static Tensor fromMat(const cv::Mat& img, Device device = Device::CPU);
+    cv::Mat toMat();
 
     float& at(int i);
     float& at(int i, int j);

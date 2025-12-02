@@ -38,6 +38,101 @@ Tensor::~Tensor() {
 #endif
 }
 
+// --- OpenCV Integration ---
+
+Tensor Tensor::fromMat(const cv::Mat& img, Device device) {
+    if (img.empty()) {
+        std::cerr << "Error: Input image is empty!" << std::endl;
+        LOG_ERROR("fromMat: Input image is empty");
+        return Tensor();
+    }
+
+    int H = img.rows;
+    int W = img.cols;
+    int C = img.channels();
+
+    // Create tensor [1, C, H, W] for standard batch processing
+    std::vector<int> shape = {1, C, H, W};
+    Tensor t(shape, device);
+
+    // Convert to float and normalize [0, 1]
+    cv::Mat float_img;
+    img.convertTo(float_img, CV_32F, 1.0f / 255.0f);
+
+    // Split channels
+    std::vector<cv::Mat> channels(C);
+    cv::split(float_img, channels);
+
+    // Swap BGR to RGB if 3 channels
+    if (C == 3) {
+        std::swap(channels[0], channels[2]);
+    }
+
+    int channel_size = H * W;
+    
+    // The tensor memory for each channel is at offset c * H * W
+    // Assumes NCHW layout where N=1
+    for (int c = 0; c < C; ++c) {
+        // Direct copy into vector
+        float* src_ptr = (float*)channels[c].data;
+        float* dst_ptr = t.cpuData.data() + (c * channel_size);
+        std::copy(src_ptr, src_ptr + channel_size, dst_ptr);
+    }
+    
+    // Sync to GPU if needed
+#ifdef USE_CUDA
+    if (device == Device::GPU) {
+        t.toGpu();
+    }
+#endif
+
+    LOG_INFO("Created Tensor from cv::Mat: [" + std::to_string(1) + ", " 
+             + std::to_string(C) + ", " + std::to_string(H) + ", " + std::to_string(W) + "]");
+    
+    return t;
+}
+
+cv::Mat Tensor::toMat() {
+    // Ensure data is on CPU
+#ifdef USE_CUDA
+    if (device == Device::GPU) copyCpu();
+#endif
+
+    if (shape.size() != 4 || shape[0] != 1) {
+        LOG_ERROR("toMat: Tensor must be [1, C, H, W]");
+        return cv::Mat();
+    }
+    
+    int C = shape[1];
+    int H = shape[2];
+    int W = shape[3];
+    
+    std::vector<cv::Mat> channels(C);
+    int channel_size = H * W;
+    
+    for (int c = 0; c < C; ++c) {
+        channels[c] = cv::Mat(H, W, CV_32F);
+        float* src_ptr = cpuData.data() + (c * channel_size);
+        float* dst_ptr = (float*)channels[c].data;
+        std::copy(src_ptr, src_ptr + channel_size, dst_ptr);
+    }
+    
+    if (C == 3) {
+        std::swap(channels[0], channels[2]); // RGB -> BGR
+    }
+    
+    cv::Mat merged;
+    cv::merge(channels, merged);
+    
+    // Convert back to 8U [0, 255]
+    cv::Mat final_img;
+    merged.convertTo(final_img, CV_8U, 255.0);
+    
+    return final_img;
+}
+
+// --------------------------
+
 void Tensor::computeStrides() { // contiguous!!
     strides.resize(shape.size());
     int stride = 1;
