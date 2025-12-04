@@ -4,11 +4,11 @@ import subprocess
 import platform
 from pathlib import Path
 
-print("Setting up Python virtual environment with Python 3.11...\n")
+print("Setting up Python virtual environment...\n")
 
 # ---- Check Python version ----
-if not (sys.version_info.major == 3 and sys.version_info.minor == 11):
-    print("ERROR: This script must be run using Python 3.11.")
+if not (sys.version_info.major == 3 and sys.version_info.minor <= 12 and sys.version_info.minor >=9 ):
+    print("ERROR: This script must be run using Python 3.9-3.12.")
     print("Run using:")
     print("    py -3.11 setup.py   (Windows)")
     print("    python3.11 setup.py (Mac/Linux)")

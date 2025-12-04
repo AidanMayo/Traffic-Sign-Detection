@@ -1,3 +1,32 @@
+# ----- Ultralytics / YOLOv5/v8/v9 -----
+runs/
+runs/*/
+*.pt
+*.onnx
+*.engine
+*.xml
+*.bin
+*.json
+*.yaml
+
+# YOLO dataset directories
+datasets/
+dataset/
+data/
+data/*/labels/
+data/*/images/
+ultralytics/
+
+# Cache files
+*.cache
+*.npy
+*.npz
+
+# TensorBoard logs
+logs/
+tb_logs/
+events.out.tfevents.*
+
 # ----- Build Output -----
 /build/
 */build/
@@ -8,7 +37,6 @@ CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 Makefile
-dataset/
 
 # ----- Gradle -----
 .gradle/
@@ -22,8 +50,6 @@ gradle-wrapper.jar
 !.idea/codeStyles
 !.idea/runConfigurations
 *.iml
-
-# Local environment config (SDK/NDK paths - must not be shared)
 local.properties
 
 # ----- C++ Object and Binary Artifacts -----
@@ -81,13 +107,15 @@ local.properties
 Thumbs.db
 ehthumbs.db
 
-# ----- APKs / Bundles (generated outputs) -----
+# ----- APKs / Bundles -----
 *.apk
 *.aab
 
-# ----- Signing Keys (NEVER COMMIT THESE) -----
+# ----- Signing Keys -----
 *.keystore
 *.jks
 
 # ----- Python -----
 venv/
+__pycache__/
+*.pyc

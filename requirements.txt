@@ -1,6 +1,10 @@
+ultralytics
 torch
 torchvision
-matplotlib
-numpy
 pandas
+pillow
+matplotlib
 scikit-learn
+opencv-python
+onnx
+onnxruntime

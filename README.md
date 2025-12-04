@@ -2,175 +2,6 @@
 
 Basic Android app for real-time traffic sign recognition using camera feed.
 
-## Features
-
-- **Live Camera Preview**: Real-time camera feed using CameraX
-
-- **Detection Overlay**: Custom view for drawing bounding boxes and labels
-
-- **Text-to-Speech**: Voice announcements for detected signs
-
-## Project Structure
-
-### Source Files (`app/src/main/java/com/example/tsrapp/`)
-
-#### Application
-
-- **`TSRApplication.kt`**: Application class for app-wide initialization
-
-#### Data Layer
-
-- **`data/model/TrafficSign.kt`**: Data model for detected traffic signs
-
-  - Contains sign label, confidence, bounding box coordinates, and critical flag
-
-- **`data/repository/TSRRepository.kt`**: Repository for ML model integration
-
-  - `detectSignsInFrame(bitmap: Bitmap)`: Main method to implement ML inference
-
-#### UI Layer
-
-- **`ui/main/MainActivity.kt`**: Main activity with camera integration
-
-  - Handles camera permissions
-
-  - Processes camera frames
-
-  - Manages detection overlay and TTS announcements
-
-- **`ui/main/MainViewModel.kt`**: ViewModel for managing detection state
-
-  - Processes frames through repository
-
-  - Exposes detected signs via LiveData
-
-- **`ui/main/DetectionOverlayView.kt`**: Custom view for drawing detections
-
-  - Draws bounding boxes (red for critical, green for normal)
-
-  - Displays labels with confidence percentages
-
-#### Utilities
-
-- **`util/TextToSpeechHelper.kt`**: Helper class for voice announcements
-
-  - Initializes TTS engine
-
-  - Speaks detected sign labels
-
-### Resource Files (`app/src/main/res/`)
-
-#### Layouts
-
-- **`layout/activity_main.xml`**: Main activity layout
-
-  - Camera preview view
-
-  - Detection overlay view
-
-#### Values
-
-- **`values/strings.xml`**: String resources
-
-  - App name, permission messages
-
-- **`values/themes.xml`**: App theme configuration
-
-
-#### XML Configuration
-
-- **`xml/backup_rules.xml`**: Backup configuration
-
-- **`xml/data_extraction_rules.xml`**: Data extraction rules
-
-### Configuration Files
-
-#### Root Level
-
-- **`build.gradle.kts`**: Project-level build configuration
-
-- **`settings.gradle.kts`**: Project settings and module inclusion
-
-- **`gradle.properties`**: Gradle configuration properties
-
-- **`gradlew`**: Gradle wrapper script
-
-- **`gradle/wrapper/`**: Gradle wrapper files
-
-#### App Level
-
-- **`app/build.gradle.kts`**: App-level build configuration
-
-  - Dependencies: CameraX, Lifecycle, Material Components
-
-  - View binding enabled
-
-- **`app/proguard-rules.pro`**: ProGuard rules for release builds
-
-- **`app/src/main/AndroidManifest.xml`**: App manifest
-
-  - Camera permission
-
-  - Main activity declaration
-
-## What Was Implemented
-
-### Core Functionality
-
-1. **Camera Integration**
-
-   - CameraX library for camera access
-
-   - Real-time frame processing pipeline
-
-   - ImageProxy to Bitmap conversion for ML processing
-
-2. **UI Components**
-
-   - Camera preview using PreviewView
-
-   - Custom detection overlay view
-
-   - Material Design components
-
-3. **Architecture**
-
-   - MVVM pattern with ViewModel
-
-   - Repository pattern for data layer
-
-   - LiveData for reactive updates
-
-4. **Features**
-
-   - Camera permission handling
-
-   - Text-to-speech initialization
-
-   - Detection visualization (ready for ML output)
-
-### Design Decisions
-
-- **Navy Blue Theme**: Professional color scheme replacing default purple
-
-- **Minimal UI**: Clean, simple interface focused on camera and detections
-
-- **Offline-First**: Designed for on-device ML model (no backend required)
-
-- **Real-Time Processing**: Optimized for frame-by-frame detection
-
-## Dependencies
-
-- **CameraX**: Camera functionality (`1.3.1`)
-
-- **Lifecycle**: ViewModel and LiveData (`2.7.0`)
-
-- **Material Components**: UI components (`1.11.0`)
-
-- **Core KTX**: Kotlin extensions (`1.12.0`)
-
-- **AppCompat**: Backward compatibility (`1.6.1`)
-
 ## Setup
 
 1. Open project in Android Studio
@@ -224,3 +55,42 @@ To integrate your ML model:
 - Text-to-speech uses device's default language
 
 - All UI elements use navy blue color scheme
+
+## Model Training and Testing
+1. Create & Activate a Python Virtual Environment
+**Python version 3.9-3.12 is required because of torchvision**
+
+# Windows
+`py -3.11 -m venv venv`
+`venv\Scripts\activate`
+
+# Mac/Linux
+python3 -m venv venv
+source venv/bin/activate
+
+2. Install Dependencies
+`pip install -r requirements.txt`
+
+3. (Optional) Install PyTorch with CUDA GPU Support
+`pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121` - replace with a compatible version for your gpu
+
+4. Prepare dataset
+Automatically downloads and organizes dataset into yolo compatible format
+`cd model`
+`python prepare_dataset.py`
+
+5. Train the model
+`python train.py`
+
+6. Run Inference
+outputs model results on the test images into results.csv
+`python inference.py`
+
+7. Evaluate Model Performance
+`python test.py`
+
+8. Export the trained model to onnx
+`python export_to_onnx.py --weights_path runs/traffic_sign_yolo/exp1/weights/best.pt --output_dir exports --opset 12`
+
+
+
