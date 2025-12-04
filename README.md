@@ -57,39 +57,41 @@ To integrate your ML model:
 - All UI elements use navy blue color scheme
 
 ## Model Training and Testing
-1. Create & Activate a Python Virtual Environment
+1. **Create & Activate a Python Virtual Environment**  
 **Python version 3.9-3.12 is required because of torchvision**
 
-# Windows
-`py -3.11 -m venv venv`
-`venv\Scripts\activate`
-
-# Mac/Linux
-python3 -m venv venv
+Windows  
+```
+py -3.11 -m venv venv  
+venv\Scripts\activate  
+```
+Mac/Linux  
+```
+python3 -m venv venv  
 source venv/bin/activate
+```
+2. **Install Dependencies**  
+`pip install -r requirements.txt`  
 
-2. Install Dependencies
-`pip install -r requirements.txt`
+3. **(Optional) Install PyTorch with CUDA GPU Support**  
+`pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121` - replace with a compatible version for your gpu  
 
-3. (Optional) Install PyTorch with CUDA GPU Support
-`pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121` - replace with a compatible version for your gpu
+4. **Prepare dataset**  
+Automatically downloads and organizes dataset into yolo compatible format  
+`cd model`  
+`python prepare_dataset.py`  
 
-4. Prepare dataset
-Automatically downloads and organizes dataset into yolo compatible format
-`cd model`
-`python prepare_dataset.py`
+5. **Train the model**  
+`python train.py`  
 
-5. Train the model
-`python train.py`
+6. **Run Inference**  
+outputs model results on the test images into results.csv  
+`python inference.py`  
 
-6. Run Inference
-outputs model results on the test images into results.csv
-`python inference.py`
-
-7. Evaluate Model Performance
+7. **Evaluate Model Performance**  
 `python test.py`
 
-8. Export the trained model to onnx
+8. **Export the trained model to onnx**  
 `python export_to_onnx.py --weights_path runs/traffic_sign_yolo/exp1/weights/best.pt --output_dir exports --opset 12`
 
 
