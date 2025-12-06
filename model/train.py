@@ -9,7 +9,7 @@ def main():
     last_weights = os.path.join(weights_dir, "last.pt")
 
     total_epochs = 50
-    patience = 10 # if no improvements after this many epochs then stop training
+    patience = 10  # if no improvements after this many epochs then stop training
 
     if os.path.exists(last_weights):
         print(f"Resuming training from {last_weights}")
@@ -20,8 +20,8 @@ def main():
         if os.path.exists(results_file):
             df = pd.read_csv(results_file)
             if "epoch" in df.columns:
-                last_epoch = df["epoch"].max() + 1  # continue from next epoch
-                remaining_epochs = max(total_epochs - last_epoch, 1)
+                last_epoch = int(df["epoch"].max()) + 1
+                remaining_epochs = int(max(total_epochs - last_epoch, 1))
             else:
                 remaining_epochs = total_epochs
         else:
@@ -30,6 +30,8 @@ def main():
         print("No checkpoint found. Training from yolov8n.pt")
         weights = "yolov8n.pt"
         remaining_epochs = total_epochs
+
+    remaining_epochs = int(remaining_epochs)
 
     model = YOLO(weights)
 
