@@ -170,13 +170,27 @@ fun PreRecordingScreen(
     cameraController.setImageAnalysisAnalyzer(
         ContextCompat.getMainExecutor(context)
     ) { imageProxy ->
+
         try {
-            val (rgbBytes, w, h) = imageProxyToRgb(imageProxy)
-            NativeBridge.processRgbFrame(rgbBytes, w, h)
+            val planes = imageProxy.planes
+
+            val y = planes[0].buffer.toByteArray()
+            val u = planes[1].buffer.toByteArray()
+            val v = planes[2].buffer.toByteArray()
+
+            NativeBridge.processFrame(
+                y,
+                u,
+                v,
+                imageProxy.width,
+                imageProxy.height,
+                planes[0].rowStride,
+                planes[1].rowStride,
+                planes[2].rowStride
+            )
         } finally {
             imageProxy.close()
         }
-        imageProxy.close()
     }
 
 
